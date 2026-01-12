@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { jsPDF } from "jspdf";
 import { addLogotoPDF, addSignaturetoPDF } from "@/lib/logo-utils";
+import { printElement } from "@/lib/print-utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -199,6 +200,161 @@ const getActivityIcon = (action: string) => {
         default:
             return <div className="w-3 h-3 rounded-full bg-slate-400" />;
     }
+};
+
+const InvoicePDFView = ({ invoice, branding, organization }: { invoice: InvoiceDetail, branding: any, organization: any }) => {
+    return (
+        <div className="bg-white" style={{ fontFamily: 'Arial, sans-serif' }}>
+            <div className="p-10 text-black">
+                {/* Standard Sales PDF Header */}
+                <div className="mb-2">
+                    <SalesPDFHeader
+                        logo={branding?.logo || undefined}
+                        documentTitle="Invoice"
+                        documentNumber={invoice.invoiceNumber}
+                        date={invoice.date}
+                        referenceNumber={invoice.referenceNumber}
+                        organization={organization || undefined}
+                    />
+                </div>
+
+                {/* Status and Balance Due */}
+                <div className="flex justify-between items-center mb-8 pb-4 border-b border-slate-200">
+                    <Badge className={`${getStatusColor(invoice.status)} px-3 py-1`}>
+                        {invoice.status}
+                    </Badge>
+                </div>
+
+                {/* Bill To and Invoice Details */}
+                <div className="grid grid-cols-2 gap-12 mb-8">
+                    <div>
+                        <p className="text-xs text-slate-500 uppercase font-bold mb-3 tracking-wide">BILL TO</p>
+                        <p className="font-bold text-blue-600 mb-2 text-base">{invoice.customerName}</p>
+                        <div className="text-sm text-slate-700 space-y-0.5">
+                            {formatAddress(invoice.billingAddress).map((line, i) => (
+                                <p key={i}>{line}</p>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="text-sm">
+                        <div className="space-y-3">
+                            <div className="flex justify-between border-b border-slate-100 pb-1">
+                                <span className="text-slate-600 font-medium">Invoice Date</span>
+                                <span className="font-semibold text-slate-900">{formatDate(invoice.date)}</span>
+                            </div>
+                            <div className="flex justify-between border-b border-slate-100 pb-1">
+                                <span className="text-slate-600 font-medium">Terms</span>
+                                <span className="font-semibold text-slate-900">{invoice.paymentTerms || 'Due on Receipt'}</span>
+                            </div>
+                            <div className="flex justify-between border-b border-slate-100 pb-1">
+                                <span className="text-slate-600 font-medium">Due Date</span>
+                                <span className="font-semibold text-slate-900">{formatDate(invoice.dueDate)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Items Table */}
+                <div className="mb-6">
+                    <table className="w-full">
+                        <thead>
+                            <tr className="bg-slate-100 border-y-2 border-slate-300">
+                                <th className="py-2 px-2 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wide">#</th>
+                                <th className="py-2 px-2 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wide">ITEM & DESCRIPTION</th>
+                                <th className="py-2 px-2 text-center text-[10px] font-bold text-slate-700 uppercase tracking-wide">QTY</th>
+                                <th className="py-2 px-2 text-right text-[10px] font-bold text-slate-700 uppercase tracking-wide">RATE</th>
+                                <th className="py-2 px-2 text-right text-[10px] font-bold text-slate-700 uppercase tracking-wide">AMOUNT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {(invoice.items || []).map((item: any, index: number) => (
+                                <tr key={item.id || index} className="border-b border-slate-200">
+                                    <td className="py-2 px-2 text-xs text-slate-900">{index + 1}</td>
+                                    <td className="py-2 px-2">
+                                        <p className="text-xs font-semibold text-slate-900">{item.name}</p>
+                                        {item.description && (
+                                            <p className="text-[10px] text-slate-500 mt-0.5">{item.description}</p>
+                                        )}
+                                    </td>
+                                    <td className="py-2 px-2 text-xs text-center text-slate-900">{item.quantity}</td>
+                                    <td className="py-2 px-2 text-xs text-right text-slate-900">{formatCurrency(item.rate)}</td>
+                                    <td className="py-2 px-2 text-xs text-right font-semibold text-slate-900">{formatCurrency(item.amount)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Totals Section with Notes & Terms on Left */}
+                <div className="flex gap-6 mb-8">
+                    {/* Left Side - Customer Notes & Terms */}
+                    <div className="flex-1 space-y-4 text-xs">
+                        {invoice.customerNotes && (
+                            <div>
+                                <p className="text-[12px] text-slate-900 uppercase font-bold mb-2 tracking-wide">CUSTOMER NOTES</p>
+                                <p className="text-[11px] text-slate-700 leading-relaxed">{invoice.customerNotes}</p>
+                            </div>
+                        )}
+                        {invoice.termsAndConditions && (
+                            <div>
+                                <p className="text-[12px] text-slate-900 uppercase font-bold mb-2 tracking-wide">TERMS & CONDITIONS</p>
+                                <p className="text-[11px] text-slate-700 leading-relaxed">{invoice.termsAndConditions}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Right Side - Summary */}
+                    <div className="w-72 border border-slate-200 rounded-lg overflow-hidden flex-shrink-0">
+                        <div className="bg-slate-50 px-3 py-2 border-b border-slate-200">
+                            <p className="text-xs font-bold text-slate-700 uppercase tracking-wide">Summary</p>
+                        </div>
+                        <div className="p-3 space-y-2 text-xs">
+                            <div className="flex justify-between">
+                                <span className="text-slate-600">Sub Total</span>
+                                <span className="font-semibold text-slate-900">{formatCurrency(invoice.subTotal || invoice.total)}</span>
+                            </div>
+                            {invoice.cgst > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-slate-600">CGST</span>
+                                    <span className="font-semibold text-slate-900">{formatCurrency(invoice.cgst)}</span>
+                                </div>
+                            )}
+                            {invoice.sgst > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-slate-600">SGST</span>
+                                    <span className="font-semibold text-slate-900">{formatCurrency(invoice.sgst)}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between py-1 border-t-2 border-slate-300 text-base font-bold">
+                                <span className="text-slate-900">Total</span>
+                                <span className="text-slate-900">{formatCurrency(invoice.total)}</span>
+                            </div>
+                            {invoice.amountPaid > 0 && (
+                                <div className="flex justify-between text-green-600">
+                                    <span className="font-medium">Payment Made</span>
+                                    <span className="font-semibold">(-) {formatCurrency(invoice.amountPaid)}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between py-1 border-t-2 border-slate-300 text-base font-bold">
+                                <span className="text-slate-900">Balance Due</span>
+                                <span className="text-slate-900">{formatCurrency(invoice.balanceDue)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Signature Section */}
+                {branding?.signature?.url && (
+                    <div className="mt-12 flex justify-end">
+                        <div className="text-center">
+                            <img src={branding.signature.url} alt="Authorized Signature" className="h-16 w-auto mb-2" />
+                            <p className="text-xs font-bold text-slate-700 uppercase tracking-wide border-t border-slate-200 pt-2">Authorized Signature</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
 };
 
 export default function Invoices() {
@@ -542,14 +698,16 @@ export default function Invoices() {
     const handlePrint = () => {
         if (!selectedInvoice) return;
 
-        const printContent = document.getElementById('invoice-pdf-content');
-        if (!printContent) {
-            setShowPdfPreview(true);
-            setTimeout(handlePrint, 300);
-            return;
-        }
+        const print = () => {
+            printElement('invoice-pdf-content', `Invoice_${selectedInvoice.invoiceNumber}`);
+        };
 
-        window.print();
+        if (!showPdfPreview) {
+            setShowPdfPreview(true);
+            setTimeout(print, 300);
+        } else {
+            print();
+        }
     };
 
 
@@ -578,7 +736,7 @@ export default function Invoices() {
     };
 
     return (
-        <div className="flex h-[calc(100vh-80px)] animate-in fade-in duration-300 w-full overflow-hidden bg-slate-50">
+        <div className="flex h-[calc(100vh-80px)] w-full overflow-hidden bg-slate-50">
             <ResizablePanelGroup direction="horizontal" className="h-full w-full" autoSaveId="invoices-layout">
                 <ResizablePanel
                     defaultSize={selectedInvoice ? 30 : 100}
@@ -890,158 +1048,11 @@ export default function Invoices() {
                                     <div className="flex-1 overflow-auto bg-slate-100 dark:bg-slate-800 p-8">
                                         <div className="max-w-4xl mx-auto shadow-lg bg-white dark:bg-white">
                                             <div id="invoice-pdf-content" ref={invoicePdfRef} className="bg-white" style={{ width: '210mm', minHeight: '297mm', border: '1px solid #cbd5e1' }}>
-                                                <div className="p-10 text-black">
-                                                    {/* Standard Sales PDF Header */}
-                                                    <div className="mb-2">
-                                                        <SalesPDFHeader
-                                                            logo={branding?.logo || undefined}
-                                                            documentTitle="Invoice"
-                                                            documentNumber={selectedInvoice.invoiceNumber}
-                                                            date={selectedInvoice.date}
-                                                            referenceNumber={selectedInvoice.referenceNumber}
-                                                            organization={currentOrganization || undefined}
-                                                        />
-                                                    </div>
-
-                                                    {/* Status and Balance Due */}
-                                                    <div className="flex justify-between items-center mb-8 pb-4 border-b border-slate-200">
-                                                        <Badge className={`${getStatusColor(selectedInvoice.status)} px-3 py-1`}>
-                                                            {selectedInvoice.status}
-                                                        </Badge>
-                                                        {/* <div className="bg-slate-50 border border-slate-200 p-2 rounded">
-                                                            <p className="text-xs text-slate-500 mb-1">Balance Due</p>
-                                                            <p className="text-2xl font-bold text-slate-900">{formatCurrency(selectedInvoice.balanceDue)}</p>
-                                                        </div> */}
-                                                    </div>
-
-                                                    {/* Bill To and Invoice Details */}
-                                                    <div className="grid grid-cols-2 gap-12 mb-8">
-                                                        <div>
-                                                            <p className="text-xs text-slate-500 uppercase font-bold mb-3 tracking-wide">BILL TO</p>
-                                                            <p className="font-bold text-blue-600 mb-2 text-base">{selectedInvoice.customerName}</p>
-                                                            <div className="text-sm text-slate-700 space-y-0.5">
-                                                                {formatAddress(selectedInvoice.billingAddress).map((line, i) => (
-                                                                    <p key={i}>{line}</p>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                        <div className="text-sm">
-                                                            <div className="space-y-3">
-                                                                <div className="flex justify-between border-b border-slate-100 pb-1">
-                                                                    <span className="text-slate-600 font-medium">Invoice Date</span>
-                                                                    <span className="font-semibold text-slate-900">{formatDate(selectedInvoice.date)}</span>
-                                                                </div>
-                                                                <div className="flex justify-between border-b border-slate-100 pb-1">
-                                                                    <span className="text-slate-600 font-medium">Terms</span>
-                                                                    <span className="font-semibold text-slate-900">{selectedInvoice.paymentTerms || 'Due on Receipt'}</span>
-                                                                </div>
-                                                                <div className="flex justify-between border-b border-slate-100 pb-1">
-                                                                    <span className="text-slate-600 font-medium">Due Date</span>
-                                                                    <span className="font-semibold text-slate-900">{formatDate(selectedInvoice.dueDate)}</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Items Table */}
-                                                    <div className="mb-6">
-                                                        <table className="w-full">
-                                                            <thead>
-                                                                <tr className="bg-slate-100 border-y-2 border-slate-300">
-                                                                    <th className="py-2 px-2 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wide">#</th>
-                                                                    <th className="py-2 px-2 text-left text-[10px] font-bold text-slate-700 uppercase tracking-wide">ITEM & DESCRIPTION</th>
-                                                                    <th className="py-2 px-2 text-center text-[10px] font-bold text-slate-700 uppercase tracking-wide">QTY</th>
-                                                                    <th className="py-2 px-2 text-right text-[10px] font-bold text-slate-700 uppercase tracking-wide">RATE</th>
-                                                                    <th className="py-2 px-2 text-right text-[10px] font-bold text-slate-700 uppercase tracking-wide">AMOUNT</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {(selectedInvoice.items || []).map((item: any, index: number) => (
-                                                                    <tr key={item.id || index} className="border-b border-slate-200">
-                                                                        <td className="py-2 px-2 text-xs text-slate-900">{index + 1}</td>
-                                                                        <td className="py-2 px-2">
-                                                                            <p className="text-xs font-semibold text-slate-900">{item.name}</p>
-                                                                            {item.description && (
-                                                                                <p className="text-[10px] text-slate-500 mt-0.5">{item.description}</p>
-                                                                            )}
-                                                                        </td>
-                                                                        <td className="py-2 px-2 text-xs text-center text-slate-900">{item.quantity}</td>
-                                                                        <td className="py-2 px-2 text-xs text-right text-slate-900">{formatCurrency(item.rate)}</td>
-                                                                        <td className="py-2 px-2 text-xs text-right font-semibold text-slate-900">{formatCurrency(item.amount)}</td>
-                                                                    </tr>
-                                                                ))}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-
-                                                    {/* Totals Section with Notes & Terms on Left */}
-                                                    <div className="flex gap-6 mb-8">
-                                                        {/* Left Side - Customer Notes & Terms */}
-                                                        <div className="flex-1 space-y-4 text-xs">
-                                                            {selectedInvoice.customerNotes && (
-                                                                <div>
-                                                                    <p className="text-[12px] text-slate-900 uppercase font-bold mb-2 tracking-wide">CUSTOMER NOTES</p>
-                                                                    <p className="text-[11px] text-slate-700 leading-relaxed">{selectedInvoice.customerNotes}</p>
-                                                                </div>
-                                                            )}
-                                                            {selectedInvoice.termsAndConditions && (
-                                                                <div>
-                                                                    <p className="text-[12px] text-slate-900 uppercase font-bold mb-2 tracking-wide">TERMS & CONDITIONS</p>
-                                                                    <p className="text-[11px] text-slate-700 leading-relaxed">{selectedInvoice.termsAndConditions}</p>
-                                                                </div>
-                                                            )}
-                                                        </div>
-
-                                                        {/* Right Side - Summary */}
-                                                        <div className="w-72 border border-slate-200 rounded-lg overflow-hidden flex-shrink-0">
-                                                            <div className="bg-slate-50 px-3 py-2 border-b border-slate-200">
-                                                                <p className="text-xs font-bold text-slate-700 uppercase tracking-wide">Summary</p>
-                                                            </div>
-                                                            <div className="p-3 space-y-2 text-xs">
-                                                                <div className="flex justify-between">
-                                                                    <span className="text-slate-600">Sub Total</span>
-                                                                    <span className="font-semibold text-slate-900">{formatCurrency(selectedInvoice.subTotal || selectedInvoice.total)}</span>
-                                                                </div>
-                                                                {selectedInvoice.cgst > 0 && (
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-slate-600">CGST</span>
-                                                                        <span className="font-semibold text-slate-900">{formatCurrency(selectedInvoice.cgst)}</span>
-                                                                    </div>
-                                                                )}
-                                                                {selectedInvoice.sgst > 0 && (
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-slate-600">SGST</span>
-                                                                        <span className="font-semibold text-slate-900">{formatCurrency(selectedInvoice.sgst)}</span>
-                                                                    </div>
-                                                                )}
-                                                                <div className="flex justify-between py-1 border-t-2 border-slate-300 text-base font-bold">
-                                                                    <span className="text-slate-900">Total</span>
-                                                                    <span className="text-slate-900">{formatCurrency(selectedInvoice.total)}</span>
-                                                                </div>
-                                                                {selectedInvoice.amountPaid > 0 && (
-                                                                    <div className="flex justify-between text-green-600">
-                                                                        <span className="font-medium">Payment Made</span>
-                                                                        <span className="font-semibold">(-) {formatCurrency(selectedInvoice.amountPaid)}</span>
-                                                                    </div>
-                                                                )}
-                                                                <div className="flex justify-between py-1 border-t-2 border-slate-300 text-base font-bold">
-                                                                    <span className="text-slate-900">Balance Due</span>
-                                                                    <span className="text-slate-900">{formatCurrency(selectedInvoice.balanceDue)}</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Signature Section */}
-                                                    {branding?.signature?.url && (
-                                                        <div className="mt-12 flex justify-end">
-                                                            <div className="text-center">
-                                                                <img src={branding.signature.url} alt="Authorized Signature" className="h-16 w-auto mb-2" />
-                                                                <p className="text-xs font-bold text-slate-700 uppercase tracking-wide border-t border-slate-200 pt-2">Authorized Signature</p>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
+                                                <InvoicePDFView
+                                                    invoice={selectedInvoice}
+                                                    branding={branding}
+                                                    organization={currentOrganization}
+                                                />
                                             </div>
                                         </div>
                                     </div>
@@ -1092,126 +1103,11 @@ export default function Invoices() {
 
                                                     <div className="space-y-6">
                                                         <div className="bg-white rounded-lg border border-slate-200 p-6">
-                                                            <div className="flex items-start justify-between mb-6">
-                                                                <div>
-                                                                    {branding?.logo?.url ? (
-                                                                        <img src={branding.logo.url} alt="Company Logo" className="h-16 w-auto" data-testid="img-invoice-logo" />
-                                                                    ) : (
-                                                                        <div className="h-16 w-16 bg-slate-200 rounded flex items-center justify-center">
-                                                                            <span className="text-xs text-slate-500">No Logo</span>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                                <div className="text-right">
-                                                                    <Badge className={getStatusColor(selectedInvoice.status)}>
-                                                                        {selectedInvoice.status}
-                                                                    </Badge>
-                                                                    <h2 className="text-2xl font-bold text-blue-600 mt-2">INVOICE</h2>
-                                                                    <p className="text-sm text-slate-500"># {selectedInvoice.invoiceNumber}</p>
-                                                                    <p className="text-sm text-slate-500 mt-2">Balance Due</p>
-                                                                    <p className="text-xl font-bold text-slate-900">{formatCurrency(selectedInvoice.balanceDue)}</p>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="grid grid-cols-2 gap-8 py-4 border-y border-slate-200">
-                                                                <div>
-                                                                    <p className="text-xs text-slate-500 uppercase mb-1">Bill To</p>
-                                                                    <p className="font-medium text-blue-600">{selectedInvoice.customerName}</p>
-                                                                    {formatAddress(selectedInvoice.billingAddress).map((line, i) => (
-                                                                        <p key={i} className="text-sm text-slate-600">{line}</p>
-                                                                    ))}
-                                                                </div>
-                                                                <div className="text-sm space-y-1">
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-slate-500">Invoice Date</span>
-                                                                        <span>{formatDate(selectedInvoice.date)}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-slate-500">Terms</span>
-                                                                        <span>{selectedInvoice.paymentTerms}</span>
-                                                                    </div>
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-slate-500">Due Date</span>
-                                                                        <span>{formatDate(selectedInvoice.dueDate)}</span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <table className="w-full mt-4">
-                                                                <thead>
-                                                                    <tr className="border-b border-slate-200">
-                                                                        <th className="py-2 text-left text-xs font-medium text-slate-500 uppercase">#</th>
-                                                                        <th className="py-2 text-left text-xs font-medium text-slate-500 uppercase">Item & Description</th>
-                                                                        <th className="py-2 text-center text-xs font-medium text-slate-500 uppercase">Qty</th>
-                                                                        <th className="py-2 text-right text-xs font-medium text-slate-500 uppercase">Rate</th>
-                                                                        <th className="py-2 text-right text-xs font-medium text-slate-500 uppercase">Amount</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    {(selectedInvoice.items || []).map((item, index) => (
-                                                                        <tr key={item.id || index} className="border-b border-slate-100">
-                                                                            <td className="py-3 text-sm">{index + 1}</td>
-                                                                            <td className="py-3">
-                                                                                <p className="text-sm font-medium text-slate-900">{item.name}</p>
-                                                                                {item.description && (
-                                                                                    <p className="text-xs text-slate-500">{item.description}</p>
-                                                                                )}
-                                                                            </td>
-                                                                            <td className="py-3 text-sm text-center">{item.quantity}</td>
-                                                                            <td className="py-3 text-sm text-right">{formatCurrency(item.rate)}</td>
-                                                                            <td className="py-3 text-sm text-right font-medium">{formatCurrency(item.amount)}</td>
-                                                                        </tr>
-                                                                    ))}
-                                                                </tbody>
-                                                            </table>
-
-                                                            <div className="mt-4 flex justify-end">
-                                                                <div className="w-64 space-y-2 text-sm">
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-slate-500">Sub Total</span>
-                                                                        <span>{formatCurrency(selectedInvoice.subTotal)}</span>
-                                                                    </div>
-                                                                    {selectedInvoice.cgst > 0 && (
-                                                                        <div className="flex justify-between">
-                                                                            <span className="text-slate-500">CGST</span>
-                                                                            <span>{formatCurrency(selectedInvoice.cgst)}</span>
-                                                                        </div>
-                                                                    )}
-                                                                    {selectedInvoice.sgst > 0 && (
-                                                                        <div className="flex justify-between">
-                                                                            <span className="text-slate-500">SGST</span>
-                                                                            <span>{formatCurrency(selectedInvoice.sgst)}</span>
-                                                                        </div>
-                                                                    )}
-                                                                    <div className="flex justify-between pt-2 border-t border-slate-200 font-medium">
-                                                                        <span>Total</span>
-                                                                        <span>{formatCurrency(selectedInvoice.total)}</span>
-                                                                    </div>
-                                                                    {(selectedInvoice.amountPaid > 0 || (selectedInvoice.amountRefunded || 0) > 0) && (
-                                                                        <div className="flex justify-between text-green-600">
-                                                                            <span>Payment Made</span>
-                                                                            <span>(-) {formatCurrency((selectedInvoice.amountPaid || 0) + (selectedInvoice.amountRefunded || 0))}</span>
-                                                                        </div>
-                                                                    )}
-                                                                    {(selectedInvoice.amountRefunded || 0) > 0 && (
-                                                                        <div className="flex justify-between text-orange-600">
-                                                                            <span>Refunded</span>
-                                                                            <span>(+) {formatCurrency(selectedInvoice.amountRefunded || 0)}</span>
-                                                                        </div>
-                                                                    )}
-                                                                    <div className="flex justify-between pt-2 border-t border-slate-200 font-bold text-base">
-                                                                        <span>Balance Due</span>
-                                                                        <span>{formatCurrency(selectedInvoice.balanceDue)}</span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            {selectedInvoice.customerNotes && (
-                                                                <div className="mt-6 pt-4 border-t border-slate-200">
-                                                                    <p className="text-xs text-slate-500 uppercase mb-1">Notes</p>
-                                                                    <p className="text-sm text-slate-600">{selectedInvoice.customerNotes}</p>
-                                                                </div>
-                                                            )}
+                                                            <InvoicePDFView
+                                                                invoice={selectedInvoice}
+                                                                branding={branding}
+                                                                organization={currentOrganization}
+                                                            />
                                                         </div>
                                                     </div>
                                                 </TabsContent>

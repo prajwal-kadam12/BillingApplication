@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import { printElement } from "@/lib/print-utils";
 import {
   Plus,
   ChevronDown,
@@ -191,7 +192,7 @@ function QuotePDFView({ quote, branding, organization }: { quote: Quote; brandin
 
   const totals = calculateTotals();
   return (
-    <div id="estimate-pdf-content" className="bg-white max-w-4xl mx-auto" style={{ fontFamily: 'Arial, sans-serif' }}>
+    <div className="bg-white max-w-4xl mx-auto" style={{ fontFamily: 'Arial, sans-serif' }}>
       <div className="border-2 border-slate-800">
         <div className="p-6">
           {/* Standard Sales PDF Header */}
@@ -466,12 +467,16 @@ function QuoteDetailPanel({ quote, onClose, onEdit, onDelete, onConvert, onClone
   const { toast } = useToast();
 
   const handlePrint = () => {
-    const printContent = document.getElementById('estimate-pdf-content');
-    if (printContent) {
-      window.print();
-    } else {
+    // Ensure PDF view is showing before printing
+    const print = () => {
+      printElement('estimate-pdf-content', `Quote_${quote.quoteNumber}`);
+    };
+
+    if (!showPdfView) {
       setShowPdfView(true);
-      setTimeout(handlePrint, 100);
+      setTimeout(print, 300);
+    } else {
+      print();
     }
   };
 
@@ -622,10 +627,10 @@ function QuoteDetailPanel({ quote, onClose, onEdit, onDelete, onConvert, onClone
               <DropdownMenuItem data-testid="menu-item-send">
                 <Send className="mr-2 h-4 w-4" /> Send Email
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handlePrint} data-testid="menu-item-print">
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); e.preventDefault(); handlePrint(); }} data-testid="menu-item-print">
                 <Printer className="mr-2 h-4 w-4" /> Print
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleDownloadPDF} data-testid="menu-item-download">
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); e.preventDefault(); handleDownloadPDF(); }} data-testid="menu-item-download">
                 <Download className="mr-2 h-4 w-4" /> Download PDF
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onClone} data-testid="menu-item-clone">
@@ -667,7 +672,9 @@ function QuoteDetailPanel({ quote, onClose, onEdit, onDelete, onConvert, onClone
 
       <div className="flex-1 overflow-auto p-4">
         {showPdfView ? (
-          <QuotePDFView quote={quote} branding={branding} organization={organization} />
+          <div id="estimate-pdf-content">
+            <QuotePDFView quote={quote} branding={branding} organization={organization} />
+          </div>
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
             <div className="flex items-center px-0 border-b border-slate-200 dark:border-slate-700">
@@ -932,7 +939,7 @@ export default function Estimates() {
   const { currentPage, totalPages, totalItems, itemsPerPage, paginatedItems, goToPage } = usePagination(filteredQuotes, 10);
 
   return (
-    <div className="flex h-[calc(100vh-80px)] animate-in fade-in duration-300 w-full overflow-hidden bg-slate-50">
+    <div className="flex h-[calc(100vh-80px)] w-full overflow-hidden bg-slate-50">
       <ResizablePanelGroup direction="horizontal" className="h-full w-full" autoSaveId="estimates-layout">
         <ResizablePanel
           defaultSize={selectedQuote ? 30 : 100}

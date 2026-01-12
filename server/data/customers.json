@@ -295,7 +295,44 @@
       ],
       "createdAt": "2025-12-23T06:03:01.913Z",
       "updatedAt": "2025-12-23T06:04:33.349Z"
+    },
+    {
+      "id": "14",
+      "name": "CYBAEM TECH PRIVATE LIMITED  (Copy)",
+      "email": "priyanka.k@cybaemtech.com",
+      "phone": "904415898",
+      "billingAddress": {
+        "street": "Hinjewadi",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "country": "India",
+        "pincode": "411057"
+      },
+      "shippingAddress": {
+        "street": "Hinjewadi",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "country": "India",
+        "pincode": "411057"
+      },
+      "createdAt": "2026-01-12T06:52:23.397Z",
+      "displayName": "CYBAEM TECH PRIVATE LIMITED ",
+      "companyName": "CYBAEM TECH PRIVATE LIMITED ",
+      "workPhone": "904415898",
+      "mobile": "",
+      "gstTreatment": "Registered Business - Composition",
+      "placeOfSupply": "Karnataka",
+      "gstin": "27AAGCA4900Q1ZE",
+      "pan": "AAGCA4900Q",
+      "taxPreference": "taxable",
+      "currency": "INR",
+      "paymentTerms": "",
+      "customerType": "business",
+      "contactPersons": [],
+      "updatedAt": "2026-01-12T06:52:23.397Z",
+      "status": "inactive",
+      "exemptionReason": ""
     }
   ],
-  "nextCustomerId": 14
+  "nextCustomerId": 15
 }

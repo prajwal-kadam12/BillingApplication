@@ -428,46 +428,7 @@ export default function QuoteDetailPanel({ quote, onClose, onEdit, onRefresh }: 
   };
 
   const handlePrintPDF = () => {
-    const content = document.getElementById("quote-pdf-content")?.innerHTML;
-    if (!content) return;
-
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Quote ${quote.quoteNumber}</title>
-          <script src="https://cdn.tailwindcss.com"></script>
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-            body { 
-              font-family: 'Inter', sans-serif;
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
-            }
-            @media print {
-              body { margin: 0; padding: 0; }
-              #quote-pdf-content { border: none !important; box-shadow: none !important; width: 100% !important; }
-            }
-          </style>
-        </head>
-        <body class="bg-white">
-          <div id="quote-pdf-content" class="w-full">
-            ${content}
-          </div>
-          <script>
-            window.onload = () => {
-              setTimeout(() => {
-                window.print();
-                window.close();
-              }, 500);
-            }
-          </script>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+    window.print();
   };
 
   const handleShare = () => {
@@ -669,23 +630,9 @@ export default function QuoteDetailPanel({ quote, onClose, onEdit, onRefresh }: 
               Emails
             </TabsTrigger>
           </TabsList>
-          <div className="flex items-center gap-4 text-sm">
-            {!showPdfView && (
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="ghost" className="h-7 gap-1" onClick={handleDownloadPDF} data-testid="button-download-pdf">
-                  <Download className="h-3.5 w-3.5" />
-                  Download
-                </Button>
-                <Button size="sm" variant="ghost" className="h-7 gap-1" onClick={handlePrintPDF} data-testid="button-print-pdf">
-                  <Printer className="h-3.5 w-3.5" />
-                  Print
-                </Button>
-              </div>
-            )}
-            <div className="flex items-center gap-2">
-              <span className="text-slate-500 dark:text-slate-400">Show PDF View</span>
-              <Switch checked={showPdfView} onCheckedChange={setShowPdfView} />
-            </div>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-500 dark:text-slate-400 text-sm">Show PDF View</span>
+            <Switch checked={showPdfView} onCheckedChange={setShowPdfView} />
           </div>
         </div>
 

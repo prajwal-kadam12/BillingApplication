@@ -45,7 +45,7 @@
       "status": "SENT",
       "emailRecipients": [],
       "createdAt": "2026-01-06T11:24:49.984Z",
-      "updatedAt": "2026-01-07T05:59:38.927Z",
+      "updatedAt": "2026-01-12T06:54:57.100Z",
       "createdBy": "Admin User",
       "activityLogs": [
         {
@@ -79,6 +79,20 @@
         {
           "id": "5",
           "timestamp": "2026-01-07T05:59:38.927Z",
+          "action": "sent",
+          "description": "Quote has been sent to customer",
+          "user": "Admin User"
+        },
+        {
+          "id": "6",
+          "timestamp": "2026-01-12T06:54:45.910Z",
+          "action": "sent",
+          "description": "Quote has been sent to customer",
+          "user": "Admin User"
+        },
+        {
+          "id": "7",
+          "timestamp": "2026-01-12T06:54:57.100Z",
           "action": "sent",
           "description": "Quote has been sent to customer",
           "user": "Admin User"
@@ -219,12 +233,12 @@
           "description": "HP ProDesk desktop computer for office and professional use.\n",
           "quantity": 1,
           "unit": "",
-          "rate": 45050,
+          "rate": 45000,
           "discount": 0,
           "discountType": "percentage",
           "tax": 5,
           "taxName": "GST5",
-          "amount": 45050
+          "amount": 45000
         },
         {
           "id": "1766479637328",
@@ -327,15 +341,15 @@
           "description": "HP ProDesk desktop computer for office and professional use.\n",
           "quantity": 11,
           "unit": "",
-          "rate": 45050,
+          "rate": 45000,
           "discount": 0,
           "discountType": "percentage",
           "tax": 0,
           "taxName": "none",
-          "amount": 495050
+          "amount": 495000
         }
       ],
-      "subTotal": 495050,
+      "subTotal": 495000,
       "shippingCharges": 1000,
       "tdsType": "",
       "tdsAmount": 0,
@@ -1365,12 +1379,12 @@
           "description": "",
           "quantity": 1,
           "unit": "",
-          "rate": 15050,
+          "rate": 15000,
           "discount": 0,
           "discountType": "percentage",
           "tax": 18,
           "taxName": "GST18",
-          "amount": 15050
+          "amount": 15000
         }
       ],
       "subTotal": 15540,

@@ -447,39 +447,38 @@ function PurchaseOrderDetailPanel({
 
   return (
     <div className="h-full flex flex-col bg-white border-l border-slate-200 overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
-        <h2 className="text-lg font-semibold text-slate-900" data-testid="text-po-number">{purchaseOrder.purchaseOrderNumber}</h2>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleDownloadPDF}>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white">
+        <h2 className="text-lg font-bold text-slate-900" data-testid="text-po-number">{purchaseOrder.purchaseOrderNumber}</h2>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 border rounded-md hover:bg-slate-50" onClick={handleDownloadPDF}>
             <Download className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handlePrint}>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 border rounded-md hover:bg-slate-50" onClick={handlePrint}>
             <Printer className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setShowPdfView(!showPdfView)}>
-            <Eye className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose} data-testid="button-close-panel">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 border rounded-md hover:bg-slate-50" onClick={onClose} data-testid="button-close-panel">
             <X className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-200 overflow-x-auto bg-white">
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5" onClick={onEdit} data-testid="button-edit-po">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 overflow-x-auto bg-white">
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" onClick={onEdit} data-testid="button-edit-po">
           <Pencil className="h-3.5 w-3.5" />
           Edit
         </Button>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5">
+        <div className="w-px h-4 bg-slate-200 mx-1" />
+        <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
           <Mail className="h-3.5 w-3.5" />
           Send Email
         </Button>
+        <div className="w-px h-4 bg-slate-200 mx-1" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 gap-1.5">
+            <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               <FileText className="h-3.5 w-3.5" />
               PDF/Print
-              <ChevronDown className="h-3 w-3" />
+              <ChevronDown className="h-3 w-3 ml-0.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -491,20 +490,21 @@ function PurchaseOrderDetailPanel({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <div className="w-px h-4 bg-slate-200 mx-1" />
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="h-8 gap-1.5"
-          onClick={onConvertToBill}
-          data-testid="button-convert-to-bill"
+          className="h-8 gap-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+          onClick={onMarkAsIssued}
         >
-          <ArrowRight className="h-3.5 w-3.5" />
-          Convert to Bill
+          <Check className="h-3.5 w-3.5" />
+          Mark as Issued
         </Button>
+        <div className="flex-1" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 gap-1.5" data-testid="button-more-actions">
-              <MoreHorizontal className="h-3.5 w-3.5" />
+            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-slate-50" data-testid="button-more-actions">
+              <MoreHorizontal className="h-4 w-4 text-slate-400" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -522,38 +522,69 @@ function PurchaseOrderDetailPanel({
         </DropdownMenu>
       </div>
 
-      {purchaseOrder.billedStatus === 'YET TO BE BILLED' && (
-        <div className="px-4 py-3 bg-amber-50 border-b border-amber-100 flex items-center gap-2">
-          <span className="text-amber-600 text-sm font-medium">WHAT'S NEXT?</span>
-          <span className="text-sm text-slate-600">Convert this to a bill to complete your purchase.</span>
-          <Button
-            size="sm"
-            className="ml-auto bg-blue-600 hover:bg-blue-700"
-            onClick={onConvertToBill}
-          >
-            Convert to Bill
-          </Button>
+      {purchaseOrder.billedStatus !== 'BILLED' && (
+        <div className="px-4 py-4 bg-blue-50/40 border-b border-blue-100 flex items-center gap-3">
+          <div className="bg-blue-100 p-1.5 rounded-full">
+            <Plus className="h-3.5 w-3.5 text-blue-600" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-blue-600 text-[10px] font-bold tracking-widest uppercase leading-none mb-1">✨ WHAT'S NEXT?</span>
+            <span className="text-sm text-slate-600">
+              {purchaseOrder.status?.toUpperCase() === 'DRAFT'
+                ? 'Send this purchase order to your vendor or mark it as issued.'
+                : 'Convert this purchase order to a bill to complete your purchase.'}
+            </span>
+          </div>
+          <div className="flex gap-2 ml-auto">
+            {purchaseOrder.status?.toUpperCase() === 'DRAFT' ? (
+              <>
+                <Button
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700 h-8 text-xs font-medium px-4"
+                  onClick={() => { }}
+                >
+                  Send Purchase Order
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 text-xs font-medium bg-white border-slate-200 px-4"
+                  onClick={onMarkAsIssued}
+                >
+                  Mark as Issued
+                </Button>
+              </>
+            ) : (
+              <Button
+                size="sm"
+                className="bg-blue-600 hover:bg-blue-700 h-8 text-xs font-medium px-4"
+                onClick={onConvertToBill}
+              >
+                Convert to Bill
+              </Button>
+            )}
+          </div>
         </div>
       )}
 
-      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <div className="flex items-center gap-4 text-sm">
-          <span>
-            <span className="text-slate-500">Receive Status:</span>{' '}
-            <span className={`${purchaseOrder.receiveStatus === 'RECEIVED' ? 'text-green-600' : 'text-amber-600'} font-medium`}>
+      <div className="px-4 py-5 border-b border-slate-200 flex items-center justify-between bg-white">
+        <div className="flex items-center gap-8">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-slate-500 font-bold tracking-wider uppercase mb-1.5">Receive Status</span>
+            <span className={`text-xs font-extrabold tracking-tight ${purchaseOrder.receiveStatus === 'RECEIVED' ? 'text-green-600' : 'text-amber-600'}`}>
               {purchaseOrder.receiveStatus || 'YET TO BE RECEIVED'}
             </span>
-          </span>
-          <span>
-            <span className="text-slate-500">Bill Status:</span>{' '}
-            <span className={`${purchaseOrder.billedStatus === 'BILLED' ? 'text-green-600' : 'text-amber-600'} font-medium`}>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[10px] text-slate-500 font-bold tracking-wider uppercase mb-1.5">Bill Status</span>
+            <span className={`text-xs font-extrabold tracking-tight ${purchaseOrder.billedStatus === 'BILLED' ? 'text-green-600' : 'text-amber-600'}`}>
               {purchaseOrder.billedStatus || 'YET TO BE BILLED'}
             </span>
-          </span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <Label htmlFor="pdf-view" className="text-sm text-slate-500">Show PDF View</Label>
-          <Switch id="pdf-view" checked={showPdfView} onCheckedChange={setShowPdfView} />
+          <Label htmlFor="pdf-view" className="text-xs font-semibold text-slate-500">Show PDF View</Label>
+          <Switch id="pdf-view" checked={showPdfView} onCheckedChange={setShowPdfView} className="scale-75" />
         </div>
       </div>
 
@@ -1029,13 +1060,13 @@ export default function PurchaseOrders() {
               </div>
             )}
 
-            <div className="flex-1 overflow-auto p-4">
+            <div className="flex-1 overflow-auto">
               {loading ? (
                 <div className="flex items-center justify-center py-16">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                 </div>
               ) : filteredPOs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="flex flex-col items-center justify-center py-16 text-center px-4">
                   <div className="h-16 w-16 rounded-full bg-slate-100 flex items-center justify-center mb-4">
                     <ClipboardList className="h-8 w-8 text-slate-400" />
                   </div>
@@ -1051,110 +1082,159 @@ export default function PurchaseOrders() {
                     <Plus className="h-4 w-4 mr-2" /> Create Your First Purchase Order
                   </Button>
                 </div>
+              ) : (selectedPO as PurchaseOrder | null) ? (
+                <div className="divide-y divide-slate-100 bg-white">
+                  {paginatedItems.map((po) => (
+                    <div
+                      key={po.id}
+                      className={`flex items-start gap-3 p-4 cursor-pointer hover:bg-slate-50 transition-colors ${selectedPO && selectedPO.id === po.id ? 'bg-blue-50/50' : ''}`}
+                      onClick={() => handlePOClick(po)}
+                    >
+                      <Checkbox
+                        checked={selectedPOs.includes(po.id)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedPOs([...selectedPOs, po.id]);
+                          } else {
+                            setSelectedPOs(selectedPOs.filter(id => id !== po.id));
+                          }
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-1"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="font-bold text-slate-900 truncate text-[13px]">{po.vendorName}</span>
+                          <span className="font-bold text-slate-900 text-[13px] whitespace-nowrap">{formatCurrency(po.total)}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 mb-1">
+                          <span>{po.purchaseOrderNumber}</span>
+                          <span>•</span>
+                          <span>{formatDate(po.date)}</span>
+                        </div>
+                        <div className={`text-[10px] font-bold uppercase tracking-wider ${po.status?.toUpperCase() === 'DRAFT' ? 'text-slate-400' :
+                            po.status?.toUpperCase() === 'CLOSED' ? 'text-green-600' :
+                              'text-blue-500'
+                          }`}>
+                          {po.status?.toUpperCase()}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : (
-                <div className="border rounded-lg overflow-hidden bg-white dark:bg-slate-900">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                        <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider w-10">
-                            <Checkbox
-                              checked={selectedPOs.length === paginatedItems.length && paginatedItems.length > 0}
-                              onCheckedChange={(checked) => {
-                                if (checked) {
-                                  setSelectedPOs(paginatedItems.map(po => po.id));
-                                } else {
-                                  setSelectedPOs([]);
-                                }
-                              }}
-                              data-testid="checkbox-select-all"
-                            />
-                          </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Date</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Purchase Order#</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Reference#</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor Name</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Billed Status</th>
-                          <th className="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">Amount</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Delivery Date</th>
-                          <th className="px-4 py-3 text-center text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                        {paginatedItems.map((po) => (
-                          <tr
-                            key={po.id}
-                            className={`hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors ${selectedPO?.id === po.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}
-                            onClick={() => handlePOClick(po)}
-                            data-testid={`row-po-${po.id}`}
-                          >
-                            <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
+                <div className="p-4">
+                  <div className="border rounded-lg overflow-hidden bg-white dark:bg-slate-900">
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                          <tr>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider w-10">
                               <Checkbox
-                                checked={selectedPOs.includes(po.id)}
+                                checked={selectedPOs.length === paginatedItems.length && paginatedItems.length > 0}
                                 onCheckedChange={(checked) => {
                                   if (checked) {
-                                    setSelectedPOs([...selectedPOs, po.id]);
+                                    setSelectedPOs(paginatedItems.map(po => po.id));
                                   } else {
-                                    setSelectedPOs(selectedPOs.filter(id => id !== po.id));
+                                    setSelectedPOs([]);
                                   }
                                 }}
-                                data-testid={`checkbox-po-${po.id}`}
+                                data-testid="checkbox-select-all"
                               />
-                            </td>
-                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                              {formatDate(po.date)}
-                            </td>
-                            <td className="px-4 py-4 text-sm font-medium text-blue-600 hover:underline">
-                              {po.purchaseOrderNumber}
-                            </td>
-                            <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
-                              {po.referenceNumber || '-'}
-                            </td>
-                            <td className="px-4 py-4 text-sm font-medium text-slate-900 dark:text-white">
-                              {po.vendorName}
-                            </td>
-                            <td className="px-4 py-4">
-                              {getStatusBadge(po.status)}
-                            </td>
-                            <td className="px-4 py-4 text-xs font-medium text-slate-500 uppercase tracking-tight">
-                              {po.billedStatus || 'YET TO BE BILLED'}
-                            </td>
-                            <td className="px-4 py-4 text-sm font-semibold text-right text-slate-900 dark:text-white">
-                              {formatCurrency(po.total)}
-                            </td>
-                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300">
-                              {formatDate(po.deliveryDate || '')}
-                            </td>
-                            <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8 hover-elevate">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem onClick={() => setLocation(`/purchase-orders/${po.id}/edit`)}>
-                                    <Pencil className="mr-2 h-4 w-4" /> Edit
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    className="text-red-600 focus:text-red-600"
-                                    onClick={() => handleDelete(po.id)}
-                                  >
-                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </td>
+                            </th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Purchase Order#</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Reference#</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Vendor Name</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Billed Status</th>
+                            <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Amount</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Delivery Date</th>
+                            <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider"><Search className="h-3 w-3 inline-block" /></th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                          {paginatedItems.map((po) => (
+                            <tr
+                              key={po.id}
+                              className={`hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors ${selectedPO?.id === po.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}
+                              onClick={() => handlePOClick(po)}
+                              data-testid={`row-po-${po.id}`}
+                            >
+                              <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
+                                <Checkbox
+                                  checked={selectedPOs.includes(po.id)}
+                                  onCheckedChange={(checked) => {
+                                    if (checked) {
+                                      setSelectedPOs([...selectedPOs, po.id]);
+                                    } else {
+                                      setSelectedPOs(selectedPOs.filter(id => id !== po.id));
+                                    }
+                                  }}
+                                  data-testid={`checkbox-po-${po.id}`}
+                                />
+                              </td>
+                              <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                {formatDate(po.date)}
+                              </td>
+                              <td className="px-4 py-4 text-sm font-medium text-blue-600 hover:underline">
+                                {po.purchaseOrderNumber}
+                              </td>
+                              <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
+                                {po.referenceNumber || '-'}
+                              </td>
+                              <td className="px-4 py-4 text-sm font-medium text-slate-900 dark:text-white">
+                                {po.vendorName}
+                              </td>
+                              <td className="px-4 py-4">
+                                <Badge variant="outline" className={`font-bold text-[10px] px-1.5 py-0 h-5 border-none rounded-sm uppercase ${po.status?.toUpperCase() === 'DRAFT' ? 'bg-slate-100 text-slate-400' :
+                                    po.status?.toUpperCase() === 'ISSUED' ? 'bg-blue-100 text-blue-500' :
+                                      po.status?.toUpperCase() === 'RECEIVED' ? 'bg-green-100 text-green-600' :
+                                        po.status?.toUpperCase() === 'CLOSED' ? 'bg-gray-100 text-gray-600' :
+                                          'bg-slate-100 text-slate-600'
+                                  }`}>
+                                  {po.status?.toUpperCase()}
+                                </Badge>
+                              </td>
+                              <td className="px-4 py-4 text-[10px] font-bold tracking-wider text-slate-400 uppercase whitespace-nowrap">
+                                {po.billedStatus || 'YET TO BE BILLED'}
+                              </td>
+                              <td className="px-4 py-4 text-sm font-bold text-right text-slate-900 dark:text-white">
+                                {formatCurrency(po.total)}
+                              </td>
+                              <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300">
+                                {po.deliveryDate ? formatDate(po.deliveryDate) : '-'}
+                              </td>
+                              <td className="px-4 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 hover-elevate">
+                                      <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => setLocation(`/purchase-orders/${po.id}/edit`)}>
+                                      <Pencil className="mr-2 h-4 w-4" /> Edit
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      className="text-red-600 focus:text-red-600"
+                                      onClick={() => handleDelete(po.id)}
+                                    >
+                                      <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               )}
               {filteredPOs.length > 0 && (
-                <div className="mt-4">
+                <div className="p-4 pt-0">
                   <TablePagination
                     currentPage={currentPage}
                     totalPages={totalPages}

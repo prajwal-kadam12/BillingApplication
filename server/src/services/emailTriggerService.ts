@@ -76,18 +76,18 @@ export class EmailTriggerService {
         content: `[REDACTED: ${a.content?.length || 0} bytes]` as any
       }));
     }
-    
+
     // Save to database/JSON first
     const trigger = EmailDataService.saveTrigger(triggerData);
 
     if (request.sendMode === 'immediate') {
-      // Use setTimeout with a 5050ms delay to give the server plenty of time to stabilize
+      // Use setTimeout with a 5000ms delay to give the server plenty of time to stabilize
       setTimeout(() => {
         console.log(`[EmailTriggerService] Background task started for trigger ${trigger.id} after extended delay`);
         this.processImmediateSend(trigger.id, request, context).catch(err => {
           console.error(`[EmailTriggerService] Background task failed for trigger ${trigger.id}:`, err.message);
         });
-      }, 5050);
+      }, 5000);
       return { triggerId: trigger.id };
     }
 
@@ -151,7 +151,7 @@ export class EmailTriggerService {
         ...(request.bccRecipients || [])
       ];
 
-    // Convert base64 to Buffer in background if needed
+      // Convert base64 to Buffer in background if needed
       const processedAttachments: any[] = (request.attachments || []).map(a => {
         if (typeof a.content === 'string') {
           try {

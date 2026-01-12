@@ -473,16 +473,12 @@ export default function DeliveryChallans() {
             {selectedChallan && (
                 <div
                     id="challan-pdf-content"
-                    className="absolute opacity-0 pointer-events-none"
                     style={{
-                        left: '-200vw',
+                        position: 'fixed',
+                        left: '-9999px',
                         top: 0,
-                        zIndex: -1,
                         width: '210mm',
-                        minHeight: '297mm',
-                        backgroundColor: 'white',
-                        padding: '20px',
-                        visibility: 'hidden'
+                        backgroundColor: 'white'
                     }}
                 >
                     <UnifiedDeliveryChallan

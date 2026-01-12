@@ -166,6 +166,9 @@ export async function printPDFView(elementId: string, title: string): Promise<vo
         clonedElement.style.padding = '0';
         clonedElement.style.width = '100%';
         clonedElement.style.backgroundColor = '#ffffff';
+        clonedElement.style.position = 'relative';
+        clonedElement.style.left = 'auto';
+        clonedElement.style.top = 'auto';
         container.appendChild(clonedElement);
 
         // Ensure images and fonts are ready
